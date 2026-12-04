@@ -58,3 +58,14 @@
   width: 8px;
   height: 8px;
 }
+
+/* Oracle-hosted services (services.yaml id: oracle-*) */
+li.service[id^="oracle-"] .service-card {
+  border-color: color-mix(in srgb, #f97316 45%, transparent);
+  background-image: linear-gradient(90deg, color-mix(in srgb, #f97316 16%, transparent), transparent 65%);
+  box-shadow: inset 3px 0 0 #f97316;
+}
+
+li.service[id^="oracle-"] .service-card:hover {
+  border-color: color-mix(in srgb, #f97316 70%, transparent);
+}

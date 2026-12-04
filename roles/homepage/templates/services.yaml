@@ -5,6 +5,7 @@
 
 - Monitoring:
     - Grafana:
+        id: oracle-grafana
         icon: grafana.svg
         href: "https://{{ grafana_host }}"
         description: Metrics & dashboards
@@ -14,6 +15,7 @@
           username: admin
           password: "{% raw %}{{HOMEPAGE_VAR_GRAFANA_PASSWORD}}{% endraw %}"
     - Oracle:
+        id: oracle-oracle
         icon: mdi-server
         description: Oracle Cloud A1 host
         widget:
@@ -46,6 +48,7 @@
                 options:
                   maximumFractionDigits: 2
     - Gatus (Oracle):
+        id: oracle-gatus-oracle
         icon: gatus.svg
         href: "https://{{ oracle_gatus_host }}"
         description: External uptime monitoring (Oracle)
@@ -58,6 +61,7 @@
           type: gatus
           url: http://gatus:8080
     - Prometheus:
+        id: oracle-prometheus
         icon: prometheus.svg
         description: Time-series database
         widget:
@@ -160,6 +164,7 @@
         href: "https://{{ vaultwarden_host }}"
         description: Password manager
     - N8N:
+        id: oracle-n8n
         icon: n8n.svg
         href: "https://{{ n8n_host }}"
         description: Workflow automation
@@ -169,6 +174,7 @@
         href: "https://{{ ekstre_host }}"
         description: Masaüstü uygulaması indirme sayfası
     - ChangeDetection:
+        id: oracle-changedetection
         icon: changedetection.png
         href: "https://{{ changedetection_host }}"
         description: Website change monitoring
@@ -192,10 +198,12 @@
         href: "https://{{ pr_queue_host }}"
         description: PR reviewer rotation
     - Downloader:
+        id: oracle-downloader
         icon: mdi-cloud-download
         href: "https://{{ gallerydl_host }}"
         description: Link-based media downloader (gallery-dl)
     - Media:
+        id: oracle-media
         icon: mdi-filmstrip-box-multiple
         href: "https://{{ copyparty_host }}"
         description: Downloaded media gallery (copyparty)
@@ -207,6 +215,7 @@
         href: "https://{{ it_tools_host }}"
         description: Developer utilities
     - ConvertX:
+        id: oracle-convertx
         icon: convertx.png
         href: "https://{{ convertx_host }}"
         description: File converter
@@ -221,6 +230,7 @@
         href: "https://{{ pingvin_host }}"
         description: File sharing
     - Web Check:
+        id: oracle-web-check
         icon: web-check.svg
         href: "https://{{ web_check_host }}"
         description: Website analysis
