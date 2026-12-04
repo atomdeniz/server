@@ -49,11 +49,11 @@ endpoints:
 
   - name: Authelia
     group: Infrastructure
-    url: "https://{{ authelia_host }}"
+    url: "https://{{ authelia_host }}/api/health"
     interval: 5m
     conditions:
       - "[CONNECTED] == true"
-      - "[STATUS] < 500"
+      - "[STATUS] == 200"
     alerts:
       - type: telegram
 
@@ -124,6 +124,7 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
       - "[STATUS] < 500"
+      - "[STATUS] != 404"
     alerts:
       - type: telegram
 
@@ -174,6 +175,7 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
       - "[STATUS] < 500"
+      - "[STATUS] != 404"
     alerts:
       - type: telegram
 
@@ -204,6 +206,7 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
       - "[STATUS] < 500"
+      - "[STATUS] != 404"
     alerts:
       - type: telegram
 
@@ -224,6 +227,7 @@ endpoints:
     conditions:
       - "[CONNECTED] == true"
       - "[STATUS] < 500"
+      - "[STATUS] != 404"
     alerts:
       - type: telegram
 

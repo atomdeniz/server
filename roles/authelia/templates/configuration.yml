@@ -64,6 +64,8 @@ storage:
     path: /config/db.sqlite3
 
 notifier:
+  # SMTP outages must not take down every login
+  disable_startup_check: true
   smtp:
     address: "submission://{{ email_smtp_host }}:{{ email_smtp_port }}"
     username: "{{ email_login }}"

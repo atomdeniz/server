@@ -1,3 +1,18 @@
 ---
 traefik_version: "v3.7.15"
 traefikshaper_version: "latest"
+
+# Every host whose routers use cloudflare-mtls@file
+traefik_mtls_hosts:
+  - "{{ root_host }}"
+  - "{{ www_host }}"
+  - "{{ authelia_host }}"
+  - "{{ vpn_host }}"
+  - "{{ pingvin_host }}"
+  - "{{ umami_host }}"
+  - "{{ spliit_host }}"
+  - "{{ pocketbase_host }}"
+  - "{{ it_tools_host }}"
+  - "{{ pr_queue_host }}"
+  - "{{ ekstre_host }}"
+  - "{{ traefikshaper_host }}"

@@ -122,3 +122,21 @@ http:
         middlewares:
           - secure-vpn
           - forward-auth-session
+
+  # Pins the mTLS options of these hosts while their container (and its labels)
+  # is gone: down = 502 instead of 404, and no 421 on Cloudflare's pooled origin
+  # connection once it returns
+  routers:
+    mtls-fallback:
+      entryPoints: [https]
+      rule: "{% for h in traefik_mtls_hosts %}Host(`{{ h }}`){{ ' || ' if not loop.last }}{% endfor %}"
+      priority: 1
+      middlewares: [open-external]
+      service: mtls-fallback
+      tls:
+        options: cloudflare-mtls
+  services:
+    mtls-fallback:
+      loadBalancer:
+        servers:
+          - url: "http://127.0.0.1:9"

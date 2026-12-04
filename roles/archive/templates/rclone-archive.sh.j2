@@ -30,6 +30,7 @@ if $RCLONE copy "{{ archive_source }}" archive: \
     --filter-from /etc/rclone-archive.filter \
     --size-only --fast-list \
     --transfers 4 --checkers 8 --retries 3 \
+    --s3-chunk-size 64M --s3-upload-concurrency 2 \
     --stats-one-line --stats 0 --log-level NOTICE --stats-log-level NOTICE \
     > "$LOG" 2>&1; then
   if [ -d "$TEXTFILE_DIR" ]; then
