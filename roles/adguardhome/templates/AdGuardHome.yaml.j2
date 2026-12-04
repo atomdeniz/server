@@ -1,7 +1,4 @@
 http:
-  pprof:
-    port: 6060
-    enabled: false
   doh:
     routes:
       - GET /dns-query
@@ -9,6 +6,9 @@ http:
       - GET /dns-query/{ClientID}
       - POST /dns-query/{ClientID}
     insecure_enabled: false
+  pprof:
+    port: 6060
+    enabled: false
   address: 0.0.0.0:3000
   session_ttl: 30d
 users:
@@ -20,66 +20,66 @@ http_proxy: ""
 language: ""
 theme: auto
 dns:
+  edns_client_subnet:
+    custom_ip: ""
+    enabled: false
+    use_custom: false
+  pending_requests:
+    enabled: true
+  ipset_file: ""
+  upstream_dns_file: ""
+  upstream_mode: load_balance
   bind_hosts:
     - 0.0.0.0
-  port: 53
-  anonymize_client_ip: true
-  ratelimit: 20
-  ratelimit_subnet_len_ipv4: 24
-  ratelimit_subnet_len_ipv6: 56
   ratelimit_whitelist: []
-  refuse_any: true
-  upstream_dns:
-    - {{ unbound_local_ip }}:53
-  upstream_dns_file: ""
+  dns64_prefixes: []
+  private_networks: []
+  trusted_proxies:
+    - 127.0.0.0/8
+    - ::1/128
+  allowed_clients: []
+  blocked_hosts:
+    - version.bind
+    - id.server
+    - hostname.bind
+  bogus_nxdomain: []
   bootstrap_dns:
     - 9.9.9.10
     - 149.112.112.10
     - 2620:fe::10
     - 2620:fe::fe:10
-  fallback_dns: []
-  upstream_mode: load_balance
-  fastest_timeout: 1s
-  allowed_clients: []
   disallowed_clients: []
-  blocked_hosts:
-    - version.bind
-    - id.server
-    - hostname.bind
-  trusted_proxies:
-    - 127.0.0.0/8
-    - ::1/128
-  cache_enabled: false
-  cache_size: 0
-  cache_ttl_min: 0
-  cache_ttl_max: 0
-  cache_optimistic: false
+  fallback_dns: []
+  ipset: []
+  local_ptr_upstreams: []
+  upstream_dns:
+    - {{ unbound_local_ip }}:53
   cache_optimistic_answer_ttl: 30s
   cache_optimistic_max_age: 12h
-  bogus_nxdomain: []
-  aaaa_disabled: false
-  enable_dnssec: false
-  edns_client_subnet:
-    custom_ip: ""
-    enabled: false
-    use_custom: false
-  max_goroutines: 300
-  handle_ddr: true
-  ipset: []
-  ipset_file: ""
-  bootstrap_prefer_ipv6: false
+  fastest_timeout: 1s
   upstream_timeout: 10s
-  private_networks: []
-  use_private_ptr_resolvers: false
-  local_ptr_upstreams: []
-  use_dns64: false
-  dns64_prefixes: []
-  serve_http3: false
-  use_http3_upstreams: false
-  serve_plain_dns: true
+  max_goroutines: 300
+  ratelimit_subnet_len_ipv4: 24
+  ratelimit_subnet_len_ipv6: 56
+  cache_ttl_max: 0
+  cache_ttl_min: 0
+  cache_size: 0
+  ratelimit: 20
+  port: 53
+  aaaa_disabled: false
+  anonymize_client_ip: true
+  bootstrap_prefer_ipv6: false
+  cache_enabled: false
+  cache_optimistic: false
+  enable_dnssec: false
+  handle_ddr: true
   hostsfile_enabled: true
-  pending_requests:
-    enabled: true
+  refuse_any: true
+  serve_http3: false
+  serve_plain_dns: true
+  use_dns64: false
+  use_http3_upstreams: false
+  use_private_ptr_resolvers: false
 tls:
   enabled: false
   server_name: ""
@@ -100,8 +100,8 @@ querylog:
   interval: 90d
   size_memory: 1000
   enabled: false
-  ignored_enabled: false
   file_enabled: false
+  ignored_enabled: false
 statistics:
   dir_path: ""
   ignored: []
@@ -124,22 +124,22 @@ filters:
 whitelist_filters: []
 user_rules: []
 dhcp:
-  enabled: false
-  interface_name: ""
-  local_domain_name: lan
   dhcpv4:
     gateway_ip: ""
-    subnet_mask: ""
     range_start: ""
     range_end: ""
-    lease_duration: 86400
-    icmp_timeout_msec: 1000
+    subnet_mask: ""
     options: []
+    icmp_timeout_msec: 1000
+    lease_duration: 86400
   dhcpv6:
     range_start: ""
     lease_duration: 86400
     ra_slaac_only: false
     ra_allow_slaac: false
+  interface_name: ""
+  local_domain_name: lan
+  enabled: false
 filtering:
   blocking_ipv4: ""
   blocking_ipv6: ""
@@ -240,11 +240,11 @@ filtering:
   protection_enabled: true
 clients:
   runtime_sources:
-    whois: true
     arp: true
-    rdns: true
     dhcp: true
     hosts: true
+    rdns: true
+    whois: true
   persistent: []
 log:
   file: ""
@@ -259,4 +259,4 @@ os:
   group: ""
   user: ""
   rlimit_nofile: 0
-schema_version: 34
+schema_version: 35

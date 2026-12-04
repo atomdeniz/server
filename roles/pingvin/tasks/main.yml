@@ -31,7 +31,6 @@
       - name: app_network
     env:
       TRUST_PROXY: "true"
-      ALLOW_REGISTRATION: "false"
     labels:
       traefik.enable: "true"
       traefik.docker.network: "app_network"
@@ -42,3 +41,12 @@
       traefik.http.routers.pingvin.service: "pingvin"
       traefik.http.routers.pingvin.middlewares: "open-external@file"
       traefik.http.services.pingvin.loadbalancer.server.port: "3000"
+
+- name: Keep Pingvin sign-up disabled
+  # the setting lives in the DB; the env var is ignored
+  ansible.builtin.script:
+    cmd: "files/disable_registration.py {{ docker_dir }}/pingvin/data/pingvin-share.db"
+    executable: python3
+  register: pingvin_registration
+  changed_when: "'CHANGED' in pingvin_registration.stdout"
+  notify: Restart pingvin

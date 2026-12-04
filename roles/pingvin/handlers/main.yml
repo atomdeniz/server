@@ -1,0 +1,5 @@
+---
+- name: Restart pingvin
+  community.docker.docker_container:
+    name: pingvin
+    restart: true
