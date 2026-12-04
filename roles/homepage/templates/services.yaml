@@ -110,7 +110,7 @@
     - Crowdsec:
         server: my-docker
         icon: crowdsec.svg
-        href: https://app.crowdsec.net/alerts
+        href: "https://{{ crowdsec_web_ui_host }}"
         description: Intrusion prevention
         widget:
           type: crowdsec

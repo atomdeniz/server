@@ -177,13 +177,14 @@ All enabled application roles in execution order:
 | `postgres` | postgres | — | PostgreSQL 18 (shared DB for spliit + umami; Immich has its own pinned DB) |
 | `spliit` | spliit | `spliit.{{ root_host }}` | Expense splitting |
 | `umami` | umami | `analytics.{{ root_host }}` | Web analytics |
-| `pingvin` | pingvin | `share.{{ root_host }}` | File sharing |
+| `pingvin` | pingvin | `share.{{ root_host }}` | File sharing: Pingvin Share X (`smp46/pingvin-share-x`), the maintained fork of the archived Pingvin Share |
 | `wallos` | wallos | `wallos.{{ root_host }}` | Subscription tracker |
-| `filebrowser` | filebrowser | `files.{{ root_host }}` | Web file manager |
+| `filebrowser` | filebrowser | `files.{{ root_host }}` | FileBrowser Quantum (`gtstef/filebrowser`, the original project was archived Sep 2026): one writable source, `{{ storagebox_mount_path }}/filebrowser`; Authelia proxy auth (`Remote-User`, admins group), password login off; only on `backup_network`, since it trusts the header blindly |
 | `pr_queue` | pr_queue | `pr.{{ root_host }}` | PR reviewer round-robin queue |
 | `backup` | backup | — | Restic backup (daily, 04:30) to Storage Box + an offsite copy in Cloudflare R2 (bucket `restic`, skips Traefik logs); Postgres + Immich DBs via `pg_dumpall`, SQLite DBs (`restic_sqlite_dumps` host var, e.g. Vaultwarden) via the SQLite backup API; `custom.yml` + vault-encrypted `secret.yml` copied into `backup/ansible-config/` (role refuses an unencrypted `secret.yml`); monthly `restic-restore-test` (1st, 06:00) restores the dumps of each repo into a scratch dir + throwaway `--network none` containers and reports to Telegram |
 | `archive` | archive | — | Offsite last-resort copy of Immich originals (`upload`, `incoming`, `library`, `profile`) + FileBrowser to AWS S3 Deep Archive (us-east-1, bucket in `archive_bucket`): rclone 1.76 crypt, `copy --size-only` (never deletes), daily 05:00; IAM user `rclone-archive` can list/put/get but not delete, bucket versioning on; failure → Telegram, staleness → Grafana `archive-too-old` |
 | `backrest` | backrest | `backup.{{ root_host }}` | Restic web UI for browsing/restoring the backup repo (no plans; prune/check stay in `backup`); restores land in `{{ docker_dir }}/backrest/restore` |
+| `crowdsec_web_ui` | crowdsec_web_ui | `crowdsec.{{ root_host }}` | CrowdSec web UI (alerts/decisions, ban/unban) via LAPI machine `crowdsec-web-ui` (password in `{{ docker_dir }}/crowdsec/.web-ui-machine-password`); own login on top of VPN+Authelia |
 
 Oracle host (served through the tunnel, VPN + Authelia like any other VPN-only service):
 
@@ -213,7 +214,7 @@ Seven isolated bridge networks are created by the `docker_network` role:
 | `ops_network` | 10.8.3.0/24 | yes | Monitoring (Grafana, Prometheus, cAdvisor) |
 | `dns_network` | 10.8.4.0/24 | no | AdGuard (10.8.4.2) + Unbound (10.8.4.3) |
 | `app_network` | 10.8.6.0/24 | no | Application services |
-| `backup_network` | 10.8.7.0/24 | yes | Backrest only (+ Traefik, Gatus), so app containers cannot reach its unauthenticated API |
+| `backup_network` | 10.8.7.0/24 | yes | Backrest and FileBrowser (+ Traefik, Gatus), so app containers cannot reach their unauthenticated API / trusted auth header |
 | `socket_network` | 10.8.8.0/24 | yes | `docker_proxy` only (+ Traefik, Homepage, Dozzle, Cup): container inspect exposes every container's env secrets |
 
 Traefik sits on `edge_network` and `app_network`. Most app containers join `app_network`. Security/proxy containers join `edge_network`.

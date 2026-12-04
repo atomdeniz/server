@@ -1,32 +1,22 @@
 ---
-- name: Create the filebrowser directory
+- name: Create the filebrowser data directory
   ansible.builtin.file:
-    path: "{{ docker_dir }}/filebrowser"
+    path: "{{ docker_dir }}/filebrowser/data"
     state: directory
     owner: "{{ username }}"
     group: "{{ username }}"
-    mode: "0775"
+    mode: "0750"
 
-- name: Create filebrowser database file
-  ansible.builtin.file:
-    path: "{{ docker_dir }}/filebrowser/filebrowser.db"
-    state: touch
-    owner: "{{ username }}"
-    group: "{{ username }}"
-    mode: "0664"
-    modification_time: preserve
-    access_time: preserve
-
-- name: Copy filebrowser settings
+- name: Copy the filebrowser config
   ansible.builtin.template:
-    src: settings.json.j2
-    dest: "{{ docker_dir }}/filebrowser/settings.json"
+    src: config.yaml.j2
+    dest: "{{ docker_dir }}/filebrowser/data/config.yaml"
     owner: "{{ username }}"
     group: "{{ username }}"
     mode: "0640"
+  register: filebrowser_config
 
-# Only this subdir is writable; the rest of /srv stays read-only.
-- name: Create writable storagebox subdir for filebrowser
+- name: Create the writable storagebox subdir for filebrowser
   ansible.builtin.file:
     path: "{{ storagebox_mount_path }}/filebrowser"
     state: directory
@@ -36,27 +26,29 @@
   when: storagebox_mount_enabled | default(false)
 
 - name: Make sure the filebrowser container is created and running
-  community.general.docker_container:
+  community.docker.docker_container:
     name: "filebrowser"
-    image: "filebrowser/filebrowser:{{ filebrowser_version }}"
+    image: "gtstef/filebrowser:{{ filebrowser_version }}"
     pull: "always"
-    recreate: "{{ force_recreate | default(false) }}"
+    recreate: "{{ (force_recreate | default(false)) or (filebrowser_config is changed) }}"
     state: started
     restart_policy: unless-stopped
+    user: "1000:1000"
+    memory: "1G"
     security_opts:
       - no-new-privileges:true
       - apparmor:docker-default
+    # Trusts Remote-User blindly, so only Traefik (and Gatus) may reach it
     networks:
-      - name: app_network
-      - name: edge_network
+      - name: backup_network
     volumes:
-      - "{{ storagebox_mount_path }}:/srv:ro"
-      - "{{ storagebox_mount_path }}/filebrowser:/srv/filebrowser:rw"
-      - "{{ docker_dir }}/filebrowser/filebrowser.db:/database/filebrowser.db"
-      - "{{ docker_dir }}/filebrowser/settings.json:/.filebrowser.json:ro"
+      - "{{ storagebox_mount_path }}/filebrowser:/srv"
+      - "{{ docker_dir }}/filebrowser/data:/home/filebrowser/data"
+    env:
+      FILEBROWSER_CONFIG: /home/filebrowser/data/config.yaml
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "app_network"
+      traefik.docker.network: "backup_network"
       traefik.http.routers.filebrowser.entrypoints: "https"
       traefik.http.routers.filebrowser.rule: "Host(`{{ filebrowser_host }}`)"
       traefik.http.routers.filebrowser.tls: "true"

@@ -14,7 +14,7 @@
 - name: Create pingvin share container
   community.docker.docker_container:
     name: pingvin
-    image: "stonith404/pingvin-share:{{ pingvin_version }}"
+    image: "smp46/pingvin-share-x:{{ pingvin_version }}"
     pull: "always"
     recreate: "{{ force_recreate | default(false) }}"
     state: started

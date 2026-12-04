@@ -148,6 +148,15 @@ endpoints:
     alerts:
       - type: telegram
 
+  - name: CrowdSec Web UI
+    group: Monitoring
+    url: "http://crowdsec-web-ui:3000/api/health/lapi"
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: telegram
+
   - name: Cup
     group: Monitoring
     url: "http://cup:8000"

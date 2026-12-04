@@ -74,6 +74,17 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^roles/crowdsec_web_ui/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "crowdsec_web_ui_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ghcr.io/theduffman85/crowdsec-web-ui",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^roles/backrest/defaults/main\\.yml$/"
       ],
       "matchStrings": [
@@ -234,7 +245,7 @@
       "matchStrings": [
         "filebrowser_version: \"(?<currentValue>[^\"]+)\""
       ],
-      "depNameTemplate": "filebrowser/filebrowser",
+      "depNameTemplate": "gtstef/filebrowser",
       "datasourceTemplate": "docker"
     },
     {
@@ -346,7 +357,7 @@
       "matchStrings": [
         "pingvin_version: \"(?<currentValue>[^\"]+)\""
       ],
-      "depNameTemplate": "stonith404/pingvin-share",
+      "depNameTemplate": "smp46/pingvin-share-x",
       "datasourceTemplate": "docker"
     },
     {

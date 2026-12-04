@@ -1,0 +1,82 @@
+---
+- name: Create the crowdsec-web-ui data folder
+  ansible.builtin.file:
+    path: "{{ docker_dir }}/crowdsec-web-ui/data"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0700"
+
+- name: Check if the machine password file exists
+  ansible.builtin.stat:
+    path: "{{ docker_dir }}/crowdsec/.web-ui-machine-password"
+  register: _crowdsec_web_ui_password_stat
+
+- name: Generate and persist the machine password
+  ansible.builtin.shell:
+    cmd: umask 077 && openssl rand -hex 32 > {{ docker_dir }}/crowdsec/.web-ui-machine-password
+  when: not _crowdsec_web_ui_password_stat.stat.exists
+  changed_when: true
+
+- name: Read the machine password
+  ansible.builtin.slurp:
+    src: "{{ docker_dir }}/crowdsec/.web-ui-machine-password"
+  register: _crowdsec_web_ui_password_file
+  no_log: true
+
+- name: List CrowdSec machines
+  ansible.builtin.command:
+    cmd: docker exec crowdsec cscli machines list -o json
+  register: _crowdsec_machines
+  changed_when: false
+
+# -f /dev/null keeps cscli from overwriting the container's own credentials file
+- name: Register the web-ui machine
+  ansible.builtin.command:
+    cmd: >-
+      docker exec crowdsec cscli machines add crowdsec-web-ui
+      --password "{{ _crowdsec_web_ui_password_file.content | b64decode | trim }}"
+      -f /dev/null --force
+  when: >-
+    not _crowdsec_web_ui_password_stat.stat.exists
+    or (_crowdsec_machines.stdout | from_json | default([], true)
+        | selectattr('machineId', 'equalto', 'crowdsec-web-ui') | list | length == 0)
+  changed_when: true
+  no_log: true
+
+- name: Make sure the crowdsec-web-ui container is created and running
+  community.docker.docker_container:
+    name: crowdsec-web-ui
+    image: "ghcr.io/theduffman85/crowdsec-web-ui:{{ crowdsec_web_ui_version }}"
+    pull: "always"
+    recreate: "{{ force_recreate | default(false) }}"
+    state: started
+    restart_policy: unless-stopped
+    memory: "768M"
+    security_opts:
+      - no-new-privileges:true
+      - apparmor:docker-default
+    networks:
+      - name: app_network
+    env:
+      CONFIG_INSTANCE_LAPI_URL: "http://crowdsec:8080"
+      CONFIG_INSTANCE_LAPI_AUTH_USERNAME: "crowdsec-web-ui"
+      CONFIG_INSTANCE_LAPI_AUTH_PASSWORD: "{{ _crowdsec_web_ui_password_file.content | b64decode | trim }}"
+      CONFIG_INSTANCE_NAME: "server"
+      CONFIG_INSTANCE_METRICS_URL: "http://crowdsec:6060/metrics"
+      CONFIG_SERVER_HOSTNAME: "{{ crowdsec_web_ui_host }}"
+      CONFIG_UPDATES_ENABLED: "false"
+      CONFIG_AUTH_ENABLED: "true"
+      CONFIG_UI_TIME_ZONE: "Europe/Istanbul"
+    volumes:
+      - "{{ docker_dir }}/crowdsec-web-ui/data:/app/data"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "app_network"
+      traefik.http.routers.crowdsec-web-ui.entrypoints: "https"
+      traefik.http.routers.crowdsec-web-ui.rule: "Host(`{{ crowdsec_web_ui_host }}`)"
+      traefik.http.routers.crowdsec-web-ui.tls: "true"
+      traefik.http.routers.crowdsec-web-ui.service: "crowdsec-web-ui"
+      traefik.http.routers.crowdsec-web-ui.middlewares: "secure-vpn-with-auth@file"
+      traefik.http.services.crowdsec-web-ui.loadbalancer.server.port: "3000"
+  no_log: true

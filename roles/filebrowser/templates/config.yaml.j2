@@ -1,0 +1,40 @@
+server:
+  disableUpdateCheck: true
+  cacheDir: /home/filebrowser/data/tmp
+  cacheDirCleanup: true
+  cacheDirMaxSizeMB: 1024
+  numImageProcessors: 2
+  sources:
+    - path: /srv
+      name: Drive
+      config:
+        defaultEnabled: true
+        defaultPermissions:
+          view: true
+          download: true
+          modify: true
+          delete: true
+          create: true
+          configured: true
+http:
+  port: 80
+  trustProxyHeaders: true
+  trustedProxies:
+    - 10.8.7.0/24
+auth:
+  methods:
+    password:
+      enabled: false
+    # Authelia sets these via Traefik forward-auth; the container is only reachable through it
+    proxy:
+      enabled: true
+      header: Remote-User
+      groupsClaim: Remote-Groups
+      adminGroup: admins
+      userGroups:
+        - admins
+frontend:
+  name: Drive
+userDefaults:
+  account:
+    loginMethod: proxy

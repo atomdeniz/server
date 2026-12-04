@@ -170,6 +170,10 @@
       tags:
         - backrest
 
+    - role: crowdsec_web_ui
+      tags:
+        - crowdsec_web_ui
+
 - name: Configure the Oracle server
   hosts: oracle
   gather_facts: true

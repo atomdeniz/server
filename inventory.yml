@@ -88,6 +88,8 @@ all:
 
     backrest_host: "backup.{{ root_host }}"
 
+    crowdsec_web_ui_host: "crowdsec.{{ root_host }}"
+
     cup_host: "cup.{{ root_host }}"
 
     spliit_host: "spliit.{{ root_host }}"
