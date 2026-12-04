@@ -52,6 +52,9 @@
         icon: gatus.svg
         href: "https://{{ oracle_gatus_host }}"
         description: External uptime monitoring (Oracle)
+        widget:
+          type: gatus
+          url: http://tunnel-server:13003
     - Gatus:
         server: my-docker
         icon: gatus.svg
