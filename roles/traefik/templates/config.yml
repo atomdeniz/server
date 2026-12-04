@@ -63,7 +63,8 @@ http:
         stsIncludeSubdomains: true
         stsPreload: true
         contentTypeNosniff: true
-        frameDeny: true
+        # SAMEORIGIN, not DENY: FileBrowser previews PDFs in a same-origin iframe
+        customFrameOptionsValue: "SAMEORIGIN"
         browserXssFilter: true
         referrerPolicy: "strict-origin-when-cross-origin"
     noindex:
