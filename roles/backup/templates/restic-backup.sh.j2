@@ -82,6 +82,12 @@ set +e
 ) >> "$LOG" 2>&1
 if [ $? -eq 0 ]; then
   write_metric restic.prom restic_last_success_timestamp_seconds
+  # Backrest only indexes snapshots it took itself
+  if container_running backrest; then
+    docker exec backrest wget -qO- -T 300 --header "Content-Type: application/json" \
+      --post-data '{"repoId":"storagebox","task":"TASK_INDEX_SNAPSHOTS"}' \
+      http://127.0.0.1:9898/v1.Backrest/DoRepoTask >/dev/null 2>&1 || true
+  fi
 else
   STATUS="FAILED"
 fi

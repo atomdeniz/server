@@ -80,6 +80,27 @@
         icon: backrest.svg
         href: "https://{{ backrest_host }}"
         description: Backup browser & restore
+        widget:
+          type: prometheusmetric
+          url: http://tunnel-server:13008
+          refreshInterval: 300000
+          metrics:
+            - label: Storage Box
+              query: time() - max(restic_last_success_timestamp_seconds{host="server"})
+              format:
+                type: duration
+            - label: R2
+              query: time() - max(restic_r2_last_success_timestamp_seconds{host="server"})
+              format:
+                type: duration
+            - label: R2 Oracle
+              query: time() - max(restic_r2_last_success_timestamp_seconds{host="oracle"})
+              format:
+                type: duration
+            - label: Deep Archive
+              query: time() - max(archive_last_success_timestamp_seconds)
+              format:
+                type: duration
     - Cup:
         server: my-docker
         icon: cup.png
