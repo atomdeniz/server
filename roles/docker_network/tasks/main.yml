@@ -57,6 +57,26 @@
         gateway: 10.8.8.1
         iprange: 10.8.8.128/25
 
+- name: Create the public_network
+  community.general.docker_network:
+    name: public_network
+    driver: bridge
+    internal: true
+    ipam_config:
+      - subnet: 10.8.9.0/24
+        gateway: 10.8.9.1
+        iprange: 10.8.9.128/25
+
+- name: Create the db_network
+  community.general.docker_network:
+    name: db_network
+    driver: bridge
+    internal: true
+    ipam_config:
+      - subnet: 10.8.10.0/24
+        gateway: 10.8.10.1
+        iprange: 10.8.10.128/25
+
 - name: Create the app_network
   community.general.docker_network:
     name: app_network

@@ -171,6 +171,7 @@
       - name: dns_network
       - name: backup_network
       - name: socket_network
+      - name: public_network
       - name: app_network
         ipv4_address: "{{ traefik_app_network_local_ip }}"
     ports:
@@ -238,6 +239,7 @@
       # origin-lock: only Cloudflare (with client cert) can reach this router
       traefik.http.routers.traefikshaper.tls.options: "cloudflare-mtls@file"
       traefik.http.routers.traefikshaper.service: "traefikshaper"
+      traefik.http.routers.traefikshaper.middlewares: "open-external@file,knock-rate-limit@file"
       traefik.http.services.traefikshaper.loadbalancer.server.port: "5000"
 
   notify: Restart traefik

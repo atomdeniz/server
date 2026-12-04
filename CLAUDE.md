@@ -172,9 +172,9 @@ All enabled application roles in execution order:
 | `pocketbase` | pocketbase | `pb.` + `pb-admin.{{ root_host }}` | Waitlist/lead-capture backend (PocketBase); `/_/` admin UI blocked on public `pb.`, served VPN+Authelia-only on `pb-admin.` |
 | `storagebox` | storagebox | — | Hetzner Storage Box CIFS mount |
 | `immich` | immich | `photos.{{ root_host }}` | Photo management (machine learning runs on Oracle, reached as `immich-machine-learning:3003` via a tunnel-server alias) |
-| `it_tools` | it_tools | `dev.{{ root_host }}` | Developer utilities |
+| `it_tools` | it_tools | `dev.{{ root_host }}` | Developer utilities: `ghcr.io/sharevb/it-tools`, the maintained fork (upstream stopped releasing in 2024); review its Renovate bumps, since secrets get pasted into it |
 | `dozzle` | dozzle | `dozzle.{{ root_host }}` | Docker log viewer; also shows Oracle's containers via its Dozzle agent (`tunnel-server:13010`, custom mTLS pair generated on the server) |
-| `postgres` | postgres | — | PostgreSQL 18 (shared DB for spliit + umami; Immich has its own pinned DB) |
+| `postgres` | postgres | — | PostgreSQL 18 (shared DB for spliit + umami, on `db_network` only; Immich has its own pinned DB) |
 | `spliit` | spliit | `spliit.{{ root_host }}` | Expense splitting |
 | `umami` | umami | `analytics.{{ root_host }}` | Web analytics |
 | `pingvin` | pingvin | `share.{{ root_host }}` | File sharing: Pingvin Share X (`smp46/pingvin-share-x`), the maintained fork of the archived Pingvin Share |
@@ -205,7 +205,7 @@ Oracle host (served through the tunnel, VPN + Authelia like any other VPN-only s
 
 ### Docker Networking
 
-Seven isolated bridge networks are created by the `docker_network` role:
+Nine isolated bridge networks are created by the `docker_network` role:
 
 | Network | Subnet | Internal | Purpose |
 |---|---|---|---|
@@ -216,8 +216,10 @@ Seven isolated bridge networks are created by the `docker_network` role:
 | `app_network` | 10.8.6.0/24 | no | Application services |
 | `backup_network` | 10.8.7.0/24 | yes | Backrest and FileBrowser (+ Traefik, Gatus), so app containers cannot reach their unauthenticated API / trusted auth header |
 | `socket_network` | 10.8.8.0/24 | yes | `docker_proxy` only (+ Traefik, Homepage, Dozzle, Cup): container inspect exposes every container's env secrets |
+| `public_network` | 10.8.9.0/24 | yes | Internet-facing apps (it-tools, pingvin, pocketbase, pr_queue, ekstre, mywebsite, spliit, umami) + Traefik, Gatus: no reach into `app_network`, no egress |
+| `db_network` | 10.8.10.0/24 | yes | Shared `postgres` + its clients (spliit, umami) |
 
-Traefik sits on `edge_network` and `app_network`. Most app containers join `app_network`. Security/proxy containers join `edge_network`.
+Traefik sits on `edge_network` and `app_network`. Most app containers join `app_network`; a new public (`open-external`/`public-site`) app joins `public_network` instead (with `comparisons: networks: strict`) unless it needs egress or `app_network` services. Immich and Authelia stay on `app_network`. Security/proxy containers join `edge_network`.
 
 ### Oracle Tunnel
 

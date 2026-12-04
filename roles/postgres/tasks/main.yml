@@ -47,7 +47,9 @@
     labels:
       wud.watch: "false"
     networks:
-      - name: app_network
+      - name: db_network
+    comparisons:
+      networks: strict
 
 - name: Wait for postgres readiness
   ansible.builtin.command:

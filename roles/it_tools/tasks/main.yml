@@ -10,23 +10,27 @@
 - name: Make sure the it-tools container is created and running
   community.general.docker_container:
     name: "it-tools"
-    image: "corentinth/it-tools:{{ it_tools_version }}"
+    image: "ghcr.io/sharevb/it-tools:{{ it_tools_version }}"
     pull: "always"
     recreate: "{{ force_recreate | default(false) }}"
     state: started
     restart_policy: unless-stopped
+    cap_drop:
+      - ALL
     security_opts:
       - no-new-privileges:true
       - apparmor:docker-default
     networks:
-      - name: app_network
+      - name: public_network
+    comparisons:
+      networks: strict
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "app_network"
+      traefik.docker.network: "public_network"
       traefik.http.routers.it-tools.entrypoints: "https"
       traefik.http.routers.it-tools.rule: "Host(`{{ it_tools_host }}`)"
       traefik.http.routers.it-tools.tls: "true"
       traefik.http.routers.it-tools.tls.options: "cloudflare-mtls@file"
       traefik.http.routers.it-tools.service: "it-tools"
       traefik.http.routers.it-tools.middlewares: "open-external@file"
-      traefik.http.services.it-tools.loadbalancer.server.port: "80"
+      traefik.http.services.it-tools.loadbalancer.server.port: "8080"

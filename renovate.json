@@ -334,7 +334,7 @@
       "matchStrings": [
         "it_tools_version: \"(?<currentValue>[^\"]+)\""
       ],
-      "depNameTemplate": "corentinth/it-tools",
+      "depNameTemplate": "ghcr.io/sharevb/it-tools",
       "datasourceTemplate": "docker"
     },
     {
@@ -437,6 +437,17 @@
         "traefik_version: \"(?<currentValue>[^\"]+)\""
       ],
       "depNameTemplate": "traefik",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
+        "/^roles/traefik/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "traefikshaper_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ghcr.io/atomdeniz/traefikshaper",
       "datasourceTemplate": "docker"
     },
     {

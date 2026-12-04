@@ -43,6 +43,22 @@ http:
         average: 100
         burst: 200
         period: 1s
+    knock-rate-limit:
+      rateLimit:
+        average: 5
+        burst: 5
+        period: 1m
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
+    waitlist-rate-limit:
+      rateLimit:
+        average: 5
+        burst: 10
+        period: 1m
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
     immich-login-rate-limit:
       rateLimit:
         average: 10

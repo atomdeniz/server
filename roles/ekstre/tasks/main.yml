@@ -36,12 +36,14 @@
       - no-new-privileges:true
       - apparmor:docker-default
     networks:
-      - name: app_network
+      - name: public_network
+    comparisons:
+      networks: strict
     volumes:
       - "{{ docker_dir }}/ekstre/html:/usr/share/nginx/html:ro"
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "app_network"
+      traefik.docker.network: "public_network"
       traefik.http.routers.ekstre.entrypoints: "https"
       traefik.http.routers.ekstre.rule: "Host(`{{ ekstre_host }}`)"
       traefik.http.routers.ekstre.tls: "true"

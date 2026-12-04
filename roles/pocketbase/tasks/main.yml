@@ -35,13 +35,15 @@
       - no-new-privileges:true
       - apparmor:docker-default
     networks:
-      - name: app_network
+      - name: public_network
+    comparisons:
+      networks: strict
     volumes:
       - "{{ docker_dir }}/pocketbase/pb_data:/pb_data"
       - "{{ docker_dir }}/pocketbase/pb_migrations:/pb_migrations"
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "app_network"
+      traefik.docker.network: "public_network"
       traefik.http.routers.pocketbase.entrypoints: "https"
       traefik.http.routers.pocketbase.rule: "Host(`{{ pocketbase_host }}`)"
       traefik.http.routers.pocketbase.tls: "true"
@@ -55,6 +57,12 @@
       traefik.http.routers.pocketbase-ui.tls.options: "cloudflare-mtls@file"
       traefik.http.routers.pocketbase-ui.service: "pocketbase"
       traefik.http.routers.pocketbase-ui.middlewares: "secure-vpn@file"
+      traefik.http.routers.pocketbase-waitlist.entrypoints: "https"
+      traefik.http.routers.pocketbase-waitlist.rule: "Host(`{{ pocketbase_host }}`) && Method(`POST`) && Path(`/api/collections/waitlist/records`)"
+      traefik.http.routers.pocketbase-waitlist.tls: "true"
+      traefik.http.routers.pocketbase-waitlist.tls.options: "cloudflare-mtls@file"
+      traefik.http.routers.pocketbase-waitlist.service: "pocketbase"
+      traefik.http.routers.pocketbase-waitlist.middlewares: "open-external@file,waitlist-rate-limit@file"
       traefik.http.routers.pocketbase-admin.entrypoints: "https"
       traefik.http.routers.pocketbase-admin.rule: "Host(`{{ pocketbase_admin_host }}`)"
       traefik.http.routers.pocketbase-admin.tls: "true"

@@ -28,12 +28,14 @@
       - "{{ docker_dir }}/pingvin/data:/opt/app/backend/data"
       - "{{ docker_dir }}/pingvin/images:/opt/app/frontend/public/img"
     networks:
-      - name: app_network
+      - name: public_network
+    comparisons:
+      networks: strict
     env:
       TRUST_PROXY: "true"
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "app_network"
+      traefik.docker.network: "public_network"
       traefik.http.routers.pingvin.entrypoints: "https"
       traefik.http.routers.pingvin.rule: "Host(`{{ pingvin_host }}`)"
       traefik.http.routers.pingvin.tls: "true"
