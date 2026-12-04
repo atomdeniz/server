@@ -276,6 +276,7 @@ Every new role with a subdomain **must** also be added to the following:
 1. **DNS Registration:**
    - **VPN-only services** (`secure-vpn@file` or `secure-vpn-with-auth@file` middleware) → Add a rewrite entry in `roles/adguardhome/templates/AdGuardHome.yaml.j2` under `filtering.rewrites:` (unquoted, matching the existing entries; the template mirrors AdGuard's own serialization so the role stays idempotent).
    - **Public services** (`open-external@file` middleware) → Add a DNS record in `roles/dns/defaults/main.yml` under `dns_records:`.
+   - **Cloudflare-proxied services** (`tls.options: cloudflare-mtls@file`) → also add the host to `traefik_mtls_hosts` in `roles/traefik/defaults/main.yml`, so a down container returns 502 (not 404) and its host keeps the mTLS options (otherwise 421 after recovery).
 
 2. **Gatus Monitoring** → Add an endpoint in `roles/gatus/templates/config.yml.j2` under `endpoints:`. Use internal Docker URL (e.g., `http://<container>:<port>`) when possible.
 
