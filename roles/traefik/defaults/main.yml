@@ -1,5 +1,5 @@
 ---
-traefik_version: "v3.7.15"
+traefik_version: "v3.8.0"
 traefikshaper_version: "0.2.1"
 
 # Every host whose routers use cloudflare-mtls@file
