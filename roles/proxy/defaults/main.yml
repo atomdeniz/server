@@ -10,7 +10,7 @@ reality_server_names:
   - "www.microsoft.com"
 
 # Hysteria2 (UDP / QUIC)
-hysteria_version: "2.13.0"
+hysteria_version: "2.14.0"
 hysteria2_port: 443
 
 # Decoy site Hysteria2 serves to probers on 443/udp.
