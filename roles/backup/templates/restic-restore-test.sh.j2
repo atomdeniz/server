@@ -14,7 +14,7 @@ WORK=$(mktemp -d /var/tmp/restic-restore-test.XXXXXX)
 CONTAINER="restore-test-$$"
 
 cleanup() {
-  docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+  docker rm -fv "$CONTAINER" >/dev/null 2>&1 || true
   rm -rf "$WORK"
 }
 trap cleanup EXIT
@@ -81,7 +81,7 @@ check_pg() {
   for db in $(pg -d postgres -c "select datname from pg_database where not datistemplate"); do
     actual=$((actual + $(pg -d "$db" -c "select count(*) from pg_tables where schemaname not in ('pg_catalog', 'information_schema')")))
   done
-  docker rm -f "$CONTAINER" >/dev/null
+  docker rm -fv "$CONTAINER" >/dev/null
 
   echo "$(basename "$dump"): $actual/$expected tables restored, $errors errors"
   if [ "$errors" -gt 0 ]; then
