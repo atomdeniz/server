@@ -22,6 +22,31 @@
   ],
   "packageRules": [
     {
+      "matchUpdateTypes": [
+        "minor",
+        "patch",
+        "digest"
+      ],
+      "groupName": "all non-major",
+      "groupSlug": "all-non-major"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "groupName": "ci",
+      "groupSlug": "ci",
+      "automerge": true
+    },
+    {
+      "matchFileNames": [
+        ".github/requirements-ci.txt"
+      ],
+      "groupName": "ci",
+      "groupSlug": "ci",
+      "automerge": true
+    },
+    {
       "matchDepNames": [
         "jpillora/chisel"
       ],
