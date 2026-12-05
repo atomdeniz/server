@@ -150,6 +150,10 @@
       tags:
         - wallos
 
+    - role: cloudtab
+      tags:
+        - cloudtab
+
     - role: filebrowser
       tags:
         - filebrowser

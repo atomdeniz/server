@@ -1,0 +1,5 @@
+---
+cloudtab_version: "0.1.0"
+cloudtab_dir: "{{ docker_dir }}/cloudtab"
+cloudtab_base_currency: "EUR"
+cloudtab_language: "tr"

@@ -198,6 +198,15 @@ endpoints:
     alerts:
       - type: telegram
 
+  - name: Cloudtab
+    group: Applications
+    url: "http://cloudtab:8080/healthz"
+    interval: 5m
+    conditions:
+      - "[STATUS] == 200"
+    alerts:
+      - type: telegram
+
   - name: File Browser
     group: Applications
     url: "http://filebrowser:80"

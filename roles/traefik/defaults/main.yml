@@ -16,3 +16,4 @@ traefik_mtls_hosts:
   - "{{ pr_queue_host }}"
   - "{{ ekstre_host }}"
   - "{{ traefikshaper_host }}"
+  - "{{ cloudtab_ingest_host }}"

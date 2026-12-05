@@ -211,6 +211,11 @@
         icon: wallos.png
         href: "https://{{ wallos_host }}"
         description: Subscription tracker
+    - Cloudtab:
+        server: my-docker
+        icon: mdi-receipt-text
+        href: "https://{{ cloudtab_host }}"
+        description: Cloud invoices & costs
     - Umami:
         server: my-docker
         icon: umami.svg

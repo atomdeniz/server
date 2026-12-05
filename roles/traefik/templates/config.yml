@@ -59,6 +59,14 @@ http:
         sourceCriterion:
           ipStrategy:
             depth: 1
+    ingest-rate-limit:
+      rateLimit:
+        average: 10
+        burst: 20
+        period: 1m
+        sourceCriterion:
+          ipStrategy:
+            depth: 1
     immich-login-rate-limit:
       rateLimit:
         average: 10

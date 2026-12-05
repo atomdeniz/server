@@ -206,6 +206,9 @@ filtering:
     - domain: {{ wallos_host }}
       answer: {{ traefik_app_network_local_ip }}
       enabled: true
+    - domain: {{ cloudtab_host }}
+      answer: {{ traefik_app_network_local_ip }}
+      enabled: true
     - domain: {{ web_check_host }}
       answer: {{ traefik_app_network_local_ip }}
       enabled: true

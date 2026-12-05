@@ -1,0 +1,64 @@
+---
+- name: Create the cloudtab directories
+  ansible.builtin.file:
+    path: "{{ cloudtab_dir }}/data"
+    state: directory
+    owner: "1000"
+    group: "1000"
+    mode: "0750"
+
+- name: Generate the cloudtab ingest token
+  ansible.builtin.shell:
+    cmd: umask 077 && openssl rand -hex 32 > {{ cloudtab_dir }}/.ingest-token
+    creates: "{{ cloudtab_dir }}/.ingest-token"
+
+- name: Read the cloudtab ingest token
+  ansible.builtin.slurp:
+    src: "{{ cloudtab_dir }}/.ingest-token"
+  register: _cloudtab_token
+  no_log: true
+
+- name: Create the cloudtab container
+  community.docker.docker_container:
+    name: cloudtab
+    image: "ghcr.io/atomdeniz/cloudtab:{{ cloudtab_version }}"
+    pull: "always"
+    recreate: "{{ force_recreate | default(false) }}"
+    state: started
+    restart_policy: unless-stopped
+    memory: "256M"
+    cap_drop:
+      - ALL
+    security_opts:
+      - no-new-privileges:true
+      - apparmor:docker-default
+    volumes:
+      - "{{ cloudtab_dir }}/data:/data"
+    networks:
+      - name: app_network
+    comparisons:
+      networks: strict
+    env:
+      TZ: "Europe/Istanbul"
+      BASE_CURRENCY: "{{ cloudtab_base_currency }}"
+      LANGUAGE: "{{ cloudtab_language }}"
+      # Authelia guards the dashboard
+      AUTH_PASSWORD: ""
+      INGEST_TOKEN: "{{ _cloudtab_token.content | b64decode | trim }}"
+      NOTIFY_URLS: "tgram://{{ telegram_alert_bot_token }}/{{ telegram_user_id }}"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "app_network"
+      traefik.http.routers.cloudtab.entrypoints: "https"
+      traefik.http.routers.cloudtab.rule: "Host(`{{ cloudtab_host }}`)"
+      traefik.http.routers.cloudtab.tls: "true"
+      traefik.http.routers.cloudtab.service: "cloudtab"
+      traefik.http.routers.cloudtab.middlewares: "secure-vpn-with-auth@file"
+      traefik.http.routers.cloudtab-ingest.entrypoints: "https"
+      traefik.http.routers.cloudtab-ingest.rule: "Host(`{{ cloudtab_ingest_host }}`) && Method(`POST`) && Path(`/api/ingest/email`)"
+      traefik.http.routers.cloudtab-ingest.tls: "true"
+      traefik.http.routers.cloudtab-ingest.tls.options: "cloudflare-mtls@file"
+      traefik.http.routers.cloudtab-ingest.service: "cloudtab"
+      traefik.http.routers.cloudtab-ingest.middlewares: "open-external@file,ingest-rate-limit@file"
+      traefik.http.services.cloudtab.loadbalancer.server.port: "8080"
+  no_log: true

@@ -535,6 +535,17 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^roles/cloudtab/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "cloudtab_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ghcr.io/atomdeniz/cloudtab",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^roles/web_check/defaults/main\\.yml$/"
       ],
       "matchStrings": [

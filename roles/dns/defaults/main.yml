@@ -74,3 +74,8 @@ dns_records:
     type: A
     content: "{{ server_ip }}"
     proxied: true
+
+  - name: "bills-in"
+    type: A
+    content: "{{ server_ip }}"
+    proxied: true

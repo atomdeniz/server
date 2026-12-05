@@ -9,6 +9,8 @@ all:
       restic_sqlite_dumps:
         - name: vaultwarden
           path: "{{ docker_dir }}/vw-data/db.sqlite3"
+        - name: cloudtab
+          path: "{{ docker_dir }}/cloudtab/data/cloudtab.db"
     oracle:
       ansible_host: "{{ oracle_ip }}"
       ansible_user: "{{ username }}"
@@ -99,6 +101,10 @@ all:
     pingvin_host: "share.{{ root_host }}"
 
     wallos_host: "wallos.{{ root_host }}"
+
+    cloudtab_host: "bills.{{ root_host }}"
+
+    cloudtab_ingest_host: "bills-in.{{ root_host }}"
 
     filebrowser_host: "files.{{ root_host }}"
 
