@@ -1,6 +1,6 @@
 ---
 restic_backup_enabled: true
-restic_version: "0.19.1"
+restic_version: "0.20.0"
 restic_release_url: "https://github.com/restic/restic/releases/download/v{{ restic_version }}"
 restic_arch: "{{ 'arm64' if ansible_architecture == 'aarch64' else 'amd64' }}"
 restic_storagebox_enabled: true
