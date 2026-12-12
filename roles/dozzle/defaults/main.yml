@@ -1,5 +1,5 @@
 ---
-dozzle_version: "v11.3.2"
+dozzle_version: "v11.6.1"
 dozzle_agent: false
 dozzle_cert_dir: "{{ docker_dir }}/dozzle/certs"
 dozzle_remote_agents:
