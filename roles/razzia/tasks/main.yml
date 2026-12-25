@@ -53,7 +53,7 @@
       traefik.http.routers.razzia.tls: "true"
       traefik.http.routers.razzia.tls.options: "cloudflare-mtls@file"
       traefik.http.routers.razzia.service: "razzia"
-      traefik.http.routers.razzia.middlewares: "open-external@file"
+      traefik.http.routers.razzia.middlewares: "{{ razzia_public_middlewares }}"
       traefik.http.services.razzia.loadbalancer.server.port: "3000"
       traefik.http.routers.razzia-manager.entrypoints: "https"
       traefik.http.routers.razzia-manager.rule: >-
