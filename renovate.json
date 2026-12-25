@@ -399,6 +399,17 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^roles/razzia/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "razzia_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "ralex91/razzia",
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^roles/pr_queue/defaults/main\\.yml$/"
       ],
       "matchStrings": [

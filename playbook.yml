@@ -162,6 +162,10 @@
       tags:
         - pr_queue
 
+    - role: razzia
+      tags:
+        - razzia
+
     - role: backup
       tags:
         - backup

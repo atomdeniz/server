@@ -253,6 +253,11 @@
         icon: pocketbase.svg
         href: "https://{{ pocketbase_admin_host }}/_/"
         description: Waitlist backend
+    - Razzia:
+        server: my-docker
+        icon: mdi-gamepad-variant
+        href: "https://{{ razzia_host }}/manager"
+        description: Quiz game
     - Pingvin Share:
         server: my-docker
         icon: pingvin-share.svg

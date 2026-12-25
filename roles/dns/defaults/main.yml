@@ -70,6 +70,11 @@ dns_records:
     content: "{{ server_ip }}"
     proxied: true
 
+  - name: "quiz"
+    type: A
+    content: "{{ server_ip }}"
+    proxied: true
+
   - name: "pb"
     type: A
     content: "{{ server_ip }}"

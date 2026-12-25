@@ -1,0 +1,67 @@
+---
+- name: Check the Razzia secrets
+  ansible.builtin.assert:
+    that:
+      - razzia_manager_password is defined
+      - razzia_manager_password | length > 0
+      - razzia_jwt_secret is defined
+      - razzia_jwt_secret | length >= 32
+    fail_msg: "Set razzia_manager_password and razzia_jwt_secret (>= 32 chars) in secret.yml"
+    quiet: true
+  no_log: true
+
+- name: Look up the service user
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ username }}"
+
+- name: Create the razzia config directory
+  ansible.builtin.file:
+    path: "{{ docker_dir }}/razzia/config"
+    state: directory
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: "0750"
+
+- name: Make sure the razzia container is created and running
+  community.general.docker_container:
+    name: "razzia"
+    image: "ralex91/razzia:{{ razzia_version }}"
+    pull: "always"
+    recreate: "{{ force_recreate | default(false) }}"
+    state: started
+    restart_policy: unless-stopped
+    env:
+      MANAGER_PASSWORD: "{{ razzia_manager_password }}"
+      JWT_SECRET: "{{ razzia_jwt_secret }}"
+      PUID: "{{ ansible_facts.getent_passwd[username][1] }}"
+      PGID: "{{ ansible_facts.getent_passwd[username][2] }}"
+    security_opts:
+      - no-new-privileges:true
+      - apparmor:docker-default
+    networks:
+      - name: public_network
+    comparisons:
+      networks: strict
+    volumes:
+      - "{{ docker_dir }}/razzia/config:/app/config"
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: "public_network"
+      traefik.http.routers.razzia.entrypoints: "https"
+      traefik.http.routers.razzia.rule: "Host(`{{ razzia_host }}`)"
+      traefik.http.routers.razzia.tls: "true"
+      traefik.http.routers.razzia.tls.options: "cloudflare-mtls@file"
+      traefik.http.routers.razzia.service: "razzia"
+      traefik.http.routers.razzia.middlewares: "open-external@file"
+      traefik.http.services.razzia.loadbalancer.server.port: "3000"
+      traefik.http.routers.razzia-manager.entrypoints: "https"
+      traefik.http.routers.razzia-manager.rule: >-
+        Host(`{{ razzia_host }}`) && (PathPrefix(`/manager`) || PathPrefix(`/api/auth/manager`)
+        || PathPrefix(`/api/quizz`) || PathPrefix(`/api/results`) || PathPrefix(`/api/media`))
+      traefik.http.routers.razzia-manager.priority: "1000"
+      traefik.http.routers.razzia-manager.tls: "true"
+      traefik.http.routers.razzia-manager.tls.options: "cloudflare-mtls@file"
+      traefik.http.routers.razzia-manager.service: "razzia"
+      traefik.http.routers.razzia-manager.middlewares: "secure-external@file"
+  no_log: true

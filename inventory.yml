@@ -110,6 +110,8 @@ all:
 
     pr_queue_host: "pr.{{ root_host }}"
 
+    razzia_host: "quiz.{{ root_host }}"
+
     gallerydl_host: "dl.{{ root_host }}"
 
     copyparty_host: "media.{{ root_host }}"
