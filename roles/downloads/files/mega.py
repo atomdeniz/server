@@ -3,18 +3,20 @@
 import base64
 import json
 import random
+import time
 
 from Cryptodome.Cipher import AES
 
 from .common import Extractor, Message
 from .. import text
 
+QUOTA_EXCEEDED = -17
+
 ERRORS = {
     -2: "Invalid link",
     -9: "File or folder not found",
     -11: "Access denied",
     -16: "Link is no longer available (owner blocked)",
-    -17: "Transfer quota exceeded, try again later",
     -18: "Temporarily unavailable, try again later",
 }
 
@@ -35,16 +37,27 @@ class MegaExtractor(Extractor):
     archive_fmt = "{id}"
 
     def api(self, payload, **params):
-        params["id"] = random.randrange(10**9)
-        data = self.request_json(
-            "https://g.api.mega.co.nz/cs",
-            method="POST", params=params, json=[payload])
-        if isinstance(data, list):
-            data = data[0]
+        while True:
+            params["id"] = random.randrange(10**9)
+            data = self.request_json(
+                "https://g.api.mega.co.nz/cs",
+                method="POST", params=params, json=[payload])
+            if isinstance(data, list):
+                data = data[0]
+            if data != QUOTA_EXCEEDED:
+                break
+            self.wait_for_quota()
         if isinstance(data, int):
             raise self.exc.AbortExtraction(
                 ERRORS.get(data, f"Mega API error {data}"))
         return data
+
+    def wait_for_quota(self, seconds=None):
+        seconds = text.parse_int(seconds) or 3600
+        self.log.warning(
+            "Transfer quota exceeded, resuming in %d minutes",
+            seconds // 60 + 1)
+        time.sleep(seconds + 60)
 
     def attributes(self, data, key):
         raw = AES.new(key, AES.MODE_CBC, bytes(16)).decrypt(b64(data))
@@ -57,9 +70,17 @@ class MegaExtractor(Extractor):
             raise ValueError("invalid file key")
         return bytes(a ^ b for a, b in zip(raw[:16], raw[16:])), raw[16:24]
 
-    def file(self, name, url, size, key, nonce, **extra):
+    def file(self, name, key, nonce, payload, params, **extra):
+        info = self.api(payload, **params)
+
         # The downloader has no decryption hook, so wrap the response body
         def decrypt(response):
+            if response.status_code == 509:
+                left = response.headers.get("X-MEGA-Time-Left")
+                response.close()
+                self.wait_for_quota(left)
+                # a returned URL restarts the request, resuming the .part file
+                return self.api(payload, **params)["g"]
             offset = 0
             if response.status_code == 206:
                 offset = int(response.headers["Content-Range"]
@@ -73,8 +94,9 @@ class MegaExtractor(Extractor):
             return True
 
         data = text.nameext_from_name(safe(name))
-        data.update(extra, size=size, _http_validate=decrypt)
-        return Message.Url, url, data
+        data.update(extra, size=info["s"], _http_validate=decrypt,
+                    _http_expected_status=(509,))
+        return Message.Url, info["g"], data
 
 
 class MegaFileExtractor(MegaExtractor):
@@ -86,11 +108,12 @@ class MegaFileExtractor(MegaExtractor):
     def items(self):
         handle, key = self.groups
         key, nonce = self.file_key(b64(key))
-        info = self.api({"a": "g", "g": 1, "ssl": 2, "p": handle})
+        payload = {"a": "g", "g": 1, "ssl": 2, "p": handle}
+        info = self.api(payload)
         name = self.attributes(info["at"], key)["n"]
         path = [f"{name} ({handle})"]
         yield Message.Directory, "", {"path": path, "id": handle}
-        yield self.file(name, info["g"], info["s"], key, nonce,
+        yield self.file(name, key, nonce, payload, {},
                         path=path, id=handle)
 
 
@@ -151,8 +174,7 @@ class MegaFolderExtractor(MegaExtractor):
                 if name.lower() in seen:
                     name = f"{node['h']} {name}"
                 seen.add(name.lower())
-                info = self.api(
-                    {"a": "g", "g": 1, "ssl": 2, "n": node["h"]}, n=handle)
-                yield self.file(name, info["g"], info["s"],
-                                node["key"], node["nonce"],
-                                path=path, id=node["h"])
+                yield self.file(
+                    name, node["key"], node["nonce"],
+                    {"a": "g", "g": 1, "ssl": 2, "n": node["h"]},
+                    {"n": handle}, path=path, id=node["h"])
