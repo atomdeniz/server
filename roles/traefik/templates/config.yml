@@ -24,8 +24,7 @@ http:
           crowdsecLapiHost: crowdsec:8080
           crowdsecLapiScheme: http
           crowdsecLapiTLSInsecureVerify: false
-          forwardedHeadersTrustedIPs:
-            - "{{ traefik_app_network_gateway }}"
+          forwardedHeadersTrustedIPs: {{ crowdsec_bouncer_trusted_proxies | to_json }}
           clientTrustedIPs:
             - "{{ traefik_app_network_gateway }}"
     rate-limit:

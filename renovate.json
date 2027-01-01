@@ -497,6 +497,17 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^roles/traefik/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "crowdsec_bouncer_plugin_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "maxlerebourg/crowdsec-bouncer-traefik-plugin",
+      "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^roles/tunnel_server/defaults/main\\.yml$/"
       ],
       "matchStrings": [
