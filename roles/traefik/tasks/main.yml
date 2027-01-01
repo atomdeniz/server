@@ -85,11 +85,13 @@
   register: lapi_key_file
   become: true
   when: crowdsecLapiKey is not defined
+  no_log: true
 
 - name: Set crowdsecLapiKey fact for this run
   ansible.builtin.set_fact:
     crowdsecLapiKey: "{{ lapi_key_file.content | b64decode | trim }}"
   when: crowdsecLapiKey is not defined
+  no_log: true
 
 - name: Copy the traefik.yml
   ansible.builtin.template:
@@ -107,6 +109,7 @@
     owner: "{{ username }}"
     group: "{{ username }}"
     mode: "0644"
+  no_log: true
   notify: Restart traefik
 
 - name: Copy the dynamic-whitelist.yml
@@ -170,6 +173,7 @@
       - name: ops_network
       - name: dns_network
       - name: backup_network
+      - name: files_network
       - name: socket_network
       - name: public_network
       - name: app_network
@@ -202,6 +206,7 @@
       traefik.http.routers.traefik.tls.domains[0].main: "{{ root_host }}"
       traefik.http.routers.traefik.tls.domains[0].sans: "*.{{ root_host }}"
       traefik.http.routers.traefik.service: "api@internal"
+  no_log: true
 
 # https://github.com/l4rm4nd/TraefikShaper Orginal
 - name: Deploy traefikshaper with docker container
@@ -241,5 +246,6 @@
       traefik.http.routers.traefikshaper.service: "traefikshaper"
       traefik.http.routers.traefikshaper.middlewares: "open-external@file,knock-rate-limit@file"
       traefik.http.services.traefikshaper.loadbalancer.server.port: "5000"
+  no_log: true
 
   notify: Restart traefik

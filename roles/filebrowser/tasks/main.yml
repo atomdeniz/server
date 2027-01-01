@@ -40,7 +40,9 @@
       - apparmor:docker-default
     # Trusts Remote-User blindly, so only Traefik (and Gatus) may reach it
     networks:
-      - name: backup_network
+      - name: files_network
+    comparisons:
+      networks: strict
     volumes:
       - "{{ storagebox_mount_path }}/filebrowser:/srv"
       - "{{ docker_dir }}/filebrowser/data:/home/filebrowser/data"
@@ -48,7 +50,7 @@
       FILEBROWSER_CONFIG: /home/filebrowser/data/config.yaml
     labels:
       traefik.enable: "true"
-      traefik.docker.network: "backup_network"
+      traefik.docker.network: "files_network"
       traefik.http.routers.filebrowser.entrypoints: "https"
       traefik.http.routers.filebrowser.rule: "Host(`{{ filebrowser_host }}`)"
       traefik.http.routers.filebrowser.tls: "true"

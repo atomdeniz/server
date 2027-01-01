@@ -86,6 +86,7 @@
     owner: root
     group: root
     mode: "0600"
+  no_log: true
   when: restic_backup_enabled | bool
 
 - name: Check if restic repo is initialized
@@ -155,6 +156,7 @@
     owner: root
     group: root
     mode: "0700"
+  no_log: true
   when: restic_backup_enabled | bool
 
 - name: Install restic-backup systemd service
@@ -194,6 +196,7 @@
     owner: root
     group: root
     mode: "0700"
+  no_log: true
   when:
     - restic_backup_enabled | bool
     - restic_restore_test_enabled | bool

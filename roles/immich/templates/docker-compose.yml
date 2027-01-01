@@ -32,11 +32,13 @@ services:
     depends_on:
       database:
         condition: service_healthy
+      immich-redis:
+        condition: service_healthy
     healthcheck:
       disable: false
     networks:
       - app_network
-      - redis_data_network
+      - immich_redis_network
     labels:
       traefik.enable: "true"
       traefik.docker.network: "app_network"
@@ -100,8 +102,25 @@ services:
     labels:
       wud.watch: "false"
 
+  immich-redis:
+    container_name: immich_redis
+    image: redis:{{ redis_version }}
+    pull_policy: always
+    security_opt:
+      - no-new-privileges:true
+      - apparmor:docker-default
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      start_period: 5s
+    restart: always
+    mem_limit: 512m
+    memswap_limit: 1g
+    networks:
+      - immich_redis_network
+
 networks:
   app_network:
     external: true
-  redis_data_network:
-    external: true
+  immich_redis_network:
+    name: immich_redis_network
+    internal: true

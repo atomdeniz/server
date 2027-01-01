@@ -7,4 +7,5 @@
     value: "{{ item.content }}"
     proxied: "{{ item.proxied }}"
     api_token: "{{ cloudflare_api_token }}"
+  no_log: true
   loop: "{{ dns_records }}"

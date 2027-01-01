@@ -23,6 +23,7 @@
     owner: root
     group: root
     mode: "0600"
+  no_log: true
   when: storagebox_mount_enabled | default(false)
 
 - name: Check current storagebox mount uid
