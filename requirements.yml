@@ -9,10 +9,10 @@ roles:
 
 collections:
   - name: community.docker
-    version: 5.0.4
+    version: 5.4.2
   - name: community.general
-    version: 12.1.0
+    version: 12.6.8
   - name: community.crypto
-    version: 3.0.5
+    version: 3.7.0
   - name: ansible.posix
-    version: 2.1.0
+    version: 2.2.2
