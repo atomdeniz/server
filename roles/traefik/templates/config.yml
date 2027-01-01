@@ -10,16 +10,6 @@ http:
           - "Remote-Groups"
           - "Remote-Name"
           - "Remote-Email"
-    forward-auth-session:
-      forwardAuth:
-        address: "http://authelia:9091/api/authz/forward-auth-session?authelia_url=https://{{ authelia_host }}/"
-        trustForwardHeader: true
-        maxResponseBodySize: 4194304
-        authResponseHeaders:
-          - "Remote-User"
-          - "Remote-Groups"
-          - "Remote-Name"
-          - "Remote-Email"
     crowdsec:
       plugin:
         bouncer:
@@ -47,14 +37,6 @@ http:
       rateLimit:
         average: 5
         burst: 5
-        period: 1m
-        sourceCriterion:
-          ipStrategy:
-            depth: 1
-    waitlist-rate-limit:
-      rateLimit:
-        average: 5
-        burst: 10
         period: 1m
         sourceCriterion:
           ipStrategy:
@@ -142,11 +124,6 @@ http:
         middlewares:
           - secure-vpn
           - forward-auth
-    secure-vpn-with-session-auth:
-      chain:
-        middlewares:
-          - secure-vpn
-          - forward-auth-session
 
   # Pins the mTLS options of these hosts while their container (and its labels)
   # is gone: down = 502 instead of 404, and no 421 on Cloudflare's pooled origin

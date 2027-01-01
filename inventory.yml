@@ -76,10 +76,6 @@ all:
 
     convertx_host: "convertx.{{ root_host }}"
 
-    pocketbase_host: "pb.{{ root_host }}"
-
-    pocketbase_admin_host: "pb-admin.{{ root_host }}"
-
     immich_host: "photos.{{ root_host }}"
 
     it_tools_host: "dev.{{ root_host }}"

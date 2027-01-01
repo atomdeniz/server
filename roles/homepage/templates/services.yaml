@@ -248,11 +248,6 @@
         icon: convertx.png
         href: "https://{{ convertx_host }}"
         description: File converter
-    - PocketBase:
-        server: my-docker
-        icon: pocketbase.svg
-        href: "https://{{ pocketbase_admin_host }}/_/"
-        description: Waitlist backend
     - Razzia:
         server: my-docker
         icon: mdi-gamepad-variant

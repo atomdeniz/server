@@ -238,16 +238,6 @@ endpoints:
     alerts:
       - type: telegram
 
-  - name: PocketBase
-    group: Applications
-    url: "http://pocketbase:8090/api/health"
-    interval: 5m
-    conditions:
-      - "[CONNECTED] == true"
-      - "[STATUS] == 200"
-    alerts:
-      - type: telegram
-
   - name: Spliit
     group: Applications
     url: "https://{{ spliit_host }}"

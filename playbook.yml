@@ -110,10 +110,6 @@
       tags:
         - cup
 
-    - role: pocketbase
-      tags:
-        - pocketbase
-
     - role: storagebox
       tags:
         - storagebox
