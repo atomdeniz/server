@@ -69,7 +69,7 @@ Host ansible-server
   HostName ${SERVER_IP}
   User ${SSH_USER}
   IdentityFile ${SSH_KEY}
-  StrictHostKeyChecking no
+  StrictHostKeyChecking accept-new
 EOF
   chmod 600 "$HOME/.ssh/config"
 else

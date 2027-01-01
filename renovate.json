@@ -47,6 +47,14 @@
       "automerge": true
     },
     {
+      "matchFileNames": [
+        ".github/workflows/claude.yml"
+      ],
+      "groupName": "claude workflow",
+      "groupSlug": "claude-workflow",
+      "automerge": false
+    },
+    {
       "matchDepNames": [
         "jpillora/chisel"
       ],
@@ -394,17 +402,6 @@
         "pingvin_version: \"(?<currentValue>[^\"]+)\""
       ],
       "depNameTemplate": "smp46/pingvin-share-x",
-      "datasourceTemplate": "docker"
-    },
-    {
-      "customType": "regex",
-      "managerFilePatterns": [
-        "/^roles/pocketbase/defaults/main\\.yml$/"
-      ],
-      "matchStrings": [
-        "pocketbase_version: \"(?<currentValue>[^\"]+)\""
-      ],
-      "depNameTemplate": "ghcr.io/muchobien/pocketbase",
       "datasourceTemplate": "docker"
     },
     {
