@@ -72,6 +72,3 @@ class YandexdiskExtractor(Extractor):
             yield Message.Directory, "", {"path": path, "id": key}
             for entry in files:
                 yield self.file(entry, path, {"path": entry["path"]})
-
-        # extract.sh only gets the last directory, so finish at the top
-        yield Message.Directory, "", {"path": base, "id": key}

@@ -1,6 +1,6 @@
 FROM qx6ghqkz/gallery-dl-server:{{ gallery_dl_server_version }}
 
-RUN apk add --no-cache 7zip
+RUN apk add --no-cache 7zip file
 
 # bundled gallery-dl and yt-dlp go stale vs site changes; overwrite the copies on PYTHONPATH
 RUN pip install --no-cache-dir --upgrade \

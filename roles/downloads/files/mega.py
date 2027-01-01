@@ -156,6 +156,3 @@ class MegaFolderExtractor(MegaExtractor):
                 yield self.file(name, info["g"], info["s"],
                                 node["key"], node["nonce"],
                                 path=path, id=node["h"])
-
-        # extract.sh only gets the last directory, so finish at the top
-        yield Message.Directory, "", {"path": base, "id": handle}
