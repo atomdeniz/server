@@ -198,7 +198,7 @@ Oracle host (served through the tunnel, VPN + Authelia like any other VPN-only s
 | `changedetection` | changedetection | `changes.{{ root_host }}` | Website change monitoring |
 | `grafana` | grafana | `grafana.{{ root_host }}` | The only Grafana + Prometheus: scrapes both hosts (server's node_exporter/cAdvisor/Traefik/CrowdSec via `tunnel_imports`), all alert rules → Telegram |
 | `immich_ml` | immich | — | Immich machine-learning container (version pin read from `roles/immich/defaults`) |
-| `downloads` | downloads | `dl.` + `media.{{ root_host }}` | Link-based media downloader (gallery-dl-server, custom image w/ 7zip auto-extract) + copyparty gallery viewer; media on 15G loop image at `/opt/downloads` — outside backup scope, invisible to FileBrowser/Immich |
+| `downloads` | downloads | `dl.` + `media.{{ root_host }}` | Link-based media downloader (gallery-dl-server, custom image w/ 7zip auto-extract, own mega.nz + Yandex Disk extractors in `files/`) + copyparty gallery viewer; media on 15G loop image at `/opt/downloads` — outside backup scope, invisible to FileBrowser/Immich |
 | `n8n` | n8n | `n8n.{{ root_host }}` | Workflow automation (runs as the image's uid 1000) |
 | `gatus` | gatus | `uptime-oracle.{{ root_host }}` | External uptime monitoring (`gatus_external: true` renders `gatus_external_endpoints` instead of the server list) |
 | `dozzle` | dozzle | — | Dozzle in agent mode (`dozzle_agent: true`) behind the read-only `docker_proxy`; mTLS pair copied from the server |

@@ -2,7 +2,13 @@ FROM qx6ghqkz/gallery-dl-server:{{ gallery_dl_server_version }}
 
 RUN apk add --no-cache 7zip
 
-# bundled gallery-dl goes stale vs site changes (gofile); overwrite the copy on PYTHONPATH
+# bundled gallery-dl and yt-dlp go stale vs site changes; overwrite the copies on PYTHONPATH
 RUN pip install --no-cache-dir --upgrade \
     --target /usr/src/app/.local/lib/python3.12/site-packages \
-    gallery-dl=={{ gallery_dl_pkg_version }}
+    gallery-dl=={{ gallery_dl_pkg_version }} \
+    yt-dlp=={{ yt_dlp_version }}
+
+# gallery-dl-server ignores module-sources, so register the plugins in the package
+COPY mega.py yandexdisk.py /usr/src/app/.local/lib/python3.12/site-packages/gallery_dl/extractor/
+RUN echo 'modules[:0] = ["mega", "yandexdisk"]' \
+    >> /usr/src/app/.local/lib/python3.12/site-packages/gallery_dl/extractor/__init__.py

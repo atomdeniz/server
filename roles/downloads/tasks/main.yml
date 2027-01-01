@@ -62,6 +62,17 @@
     group: "{{ username }}"
     mode: "0755"
 
+- name: Copy gallery-dl extractor plugins
+  ansible.builtin.copy:
+    src: "{{ item }}"
+    dest: "{{ docker_dir }}/downloads/{{ item }}"
+    owner: "{{ username }}"
+    group: "{{ username }}"
+    mode: "0644"
+  loop:
+    - mega.py
+    - yandexdisk.py
+
 - name: Copy Dockerfile
   ansible.builtin.template:
     src: Dockerfile.j2

@@ -5,9 +5,9 @@
     "postprocessors": [
       {
         "name": "exec",
-        "event": "after",
+        "event": "finalize",
         "async": false,
-        "command": ["/config/extract.sh", "{}"]
+        "command": ["/config/extract.sh", "{_directory}"]
       }
     ]
   }

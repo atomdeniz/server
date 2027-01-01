@@ -254,6 +254,17 @@
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/^roles/downloads/defaults/main\\.yml$/"
+      ],
+      "matchStrings": [
+        "yt_dlp_version: \"(?<currentValue>[^\"]+)\""
+      ],
+      "depNameTemplate": "yt-dlp",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^roles/dozzle/defaults/main\\.yml$/"
       ],
       "matchStrings": [
